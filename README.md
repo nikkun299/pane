@@ -83,6 +83,8 @@
   Ensure *Developer Options → Wireless Debugging* is turned on and both devices are on the same network. Public or corporate Wi-Fi networks with AP isolation (client-to-client blocking) may restrict connections.
 - **Notification sync stops on Android**
   Battery optimization on Android may interrupt background connections. We recommend setting Magnet's battery usage to *Unrestricted* in *App Info → Battery*.
+- **Updating the Android app**
+  When connected to your Mac, you can update the Android app directly from the *Updates* tab on macOS (without triggering Android's 24-hour waiting period). To update standalone on Android, you may optionally enable install permission in advance.
 
 ---
 
@@ -188,6 +190,8 @@ Currently, this software is distributed as pre-built binaries (`.dmg` / `.apk`) 
   Android の「開発者向けオプション → ワイヤレスデバッグ」が ON になっていること、および Mac と Android が同じネットワーク上にあることを確認してください。公衆 Wi-Fi や一部の社内 Wi-Fi（AP アイソレーション／クライアント間通信遮断が有効な環境）では端末間通信が制限される場合があります。
 - **Android 側の通知同期が止まった場合**
   省電力設定で Android 版 Magnet のバックグラウンド制限が有効になっていると接続が切断されやすくなります。「アプリ情報 → バッテリー」で制限なしに設定することをおすすめします。
+- **Android アプリのアップデートについて**
+  Mac と接続している場合は、Mac 版 Magnet の「アップデート」画面から Android 版をそのまま直接更新できます（Android の 24 時間待機制限の影響を受けません）。Android 単体で更新する場合は、任意の事前設定としてアプリ内アップデート許可を行ってください。
 
 ---
 
