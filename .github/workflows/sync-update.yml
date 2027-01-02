@@ -1,0 +1,62 @@
+# Distribution Repo Workflow: GitHub Releases -> update.nikary.com (Xserver)
+# Place this file at .github/workflows/sync-update.yml in each app's public distribution repository,
+# alongside .github/scripts/sync-update.mjs (copied from nikary-software/src/distribution/ci-sync.js).
+name: Sync Release to update.nikary.com
+
+on:
+  release:
+    # Runs both when publishing a new release AND when editing past release notes.
+    types: [published, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-update-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      # Customize per product repository:
+      APP_ID: pane
+      PLATFORMS: macos,android
+    steps:
+      - name: Checkout distribution repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build update feed and verify/sign latest artifacts
+        env:
+          REPOSITORY: ${{ github.repository }}
+          OUTPUT_DIR: dist-update
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NIKARY_SIGNING_KEY: ${{ secrets.NIKARY_SIGNING_KEY }}
+          NIKARY_PUBLIC_KEY: ${{ secrets.NIKARY_PUBLIC_KEY }}
+        run: node .github/scripts/sync-update.mjs
+
+      - name: Deploy diff to Xserver (update.nikary.com) without --delete
+        env:
+          XSERVER_HOST: ${{ secrets.XSERVER_HOST }}
+          XSERVER_PORT: ${{ secrets.XSERVER_PORT }}
+          XSERVER_USER: ${{ secrets.XSERVER_USER }}
+          XSERVER_SSH_KEY: ${{ secrets.XSERVER_SSH_KEY }}
+          XSERVER_UPDATE_ROOT: ${{ secrets.XSERVER_UPDATE_ROOT }}
+        run: |
+          set -euo pipefail
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$XSERVER_SSH_KEY" > ~/.ssh/id_xserver
+          chmod 600 ~/.ssh/id_xserver
+          PORT="${XSERVER_PORT:-10022}"
+          ssh-keyscan -p "$PORT" -H "$XSERVER_HOST" >> ~/.ssh/known_hosts
+          # Differential upload only: NEVER use --delete so unrelated files on Xserver are preserved.
+          rsync -avz --checksum -e "ssh -i ~/.ssh/id_xserver -p $PORT -o BatchMode=yes" \
+            dist-update/ \
+            "${XSERVER_USER}@${XSERVER_HOST}:${XSERVER_UPDATE_ROOT%/}/"
+          rm -f ~/.ssh/id_xserver
